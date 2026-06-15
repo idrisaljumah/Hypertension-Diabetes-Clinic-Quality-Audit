@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOH Primary Care Quality Audit Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+AR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus+Jakarta+Sans', 'Noto Sans AR', sans-serif;
+    }
+    @media print {
+      body {
+        background-color: white !important;
+        font-size: 11px;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+      }
+      .print-card {
+        border: 1px solid #e5e7eb !important;
+        box-shadow: none !important;
+        background: white !important;
+        margin-bottom: 1.5rem !important;
+      }
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+
+  <!-- Header Banner (no-print) -->
+  <header id="appHeader" class="bg-gradient-to-r from-red-700 via-rose-800 to-red-900 text-white shadow-lg transition-all duration-500 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        
+        <!-- Brand Block -->
+        <div class="flex items-center gap-4">
+          <div class="bg-white p-2 rounded-xl shadow-inner flex items-center justify-center">
+            <svg id="headerIcon" class="w-9 h-9 text-red-700 transition-colors duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+            </svg>
+          </div>
+          <div class="text-center md:text-left">
+            <span class="text-[10px] uppercase tracking-widest text-white/80 font-bold block">Ministry of Health • Sultanate of Oman</span>
+            <h1 class="text-xl font-extrabold leading-tight tracking-tight">Primary Care Quality Audit Platform</h1>
+            <p class="text-xs text-white/70 mt-0.5">Directorate General of Primary Health Care • Department of Non-Communicable Diseases</p>
+          </div>
+        </div>
+        
+        <!-- Profile Toggle Selector -->
+        <div class="bg-black/20 p-1.5 rounded-2xl flex items-center gap-1 border border-white/10 shadow-inner">
+          <button onclick="setClinicMode('htn')" id="modeBtn-htn" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 bg-white text-red-900 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-red-600"></span>
+            Hypertension Clinic
+          </button>
+          <button onclick="setClinicMode('dm')" id="modeBtn-dm" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 text-white hover:bg-white/10">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            Diabetes Clinic
+          </button>
+        </div>
+
+        <!-- Utility Bar -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white font-medium py-2 px-3 rounded-xl text-xs flex items-center gap-1.5 transition duration-200 border border-white/10 active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            Print
+          </button>
+          <button onclick="exportAuditData()" class="bg-white/10 hover:bg-white/20 text-white font-medium py-2 px-3 rounded-xl text-xs flex items-center gap-1.5 transition duration-200 border border-white/10 active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Export
+          </button>
+          <label class="bg-white hover:bg-slate-100 text-slate-800 font-bold py-2 px-3 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition duration-200 shadow-sm active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            Import
+            <input type="file" id="importFile" class="hidden" accept=".json" onchange="importAuditData(event)">
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Official Print Report Header -->
+  <div class="hidden print:block mb-6 border-b-2 border-slate-800 pb-4">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">Ministry of Health, Sultanate of Oman</h1>
+        <h2 class="text-md font-semibold text-slate-700">Directorate General of Primary Health Care</h2>
+        <h3 class="text-sm text-slate-600">Department of Non-communicable Diseases</h3>
+        <h4 class="text-lg font-bold text-slate-800 mt-2" id="printReportTitle">CLINICAL QUALITY AUDIT REPORT</h4>
+      </div>
+      <div class="border border-slate-300 p-2 text-center text-[10px] w-24 h-24 flex flex-col justify-center items-center">
+        <span class="font-bold text-slate-800">MOH OMAN</span>
+        <span class="text-[8px] text-slate-500 mt-1">Quality Audit Protocol</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    
+    <!-- Meta/Clinic Demographics Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mb-6 print-card">
+      <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        1. General Audit Metadata
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Health Center / Clinic Name</label>
+          <input type="text" id="metaClinicName" placeholder="e.g. Al Khoud Health Center" class="w-full bg-slate-50 border border-slate-200 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 rounded-xl px-3 py-1.5 text-xs transition duration-150">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Governorate</label>
+          <input type="text" id="metaGovernorate" placeholder="e.g. Muscat" class="w-full bg-slate-50 border border-slate-200 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 rounded-xl px-3 py-1.5 text-xs transition duration-150">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Wilayat</label>
+          <input type="text" id="metaWilayat" placeholder="e.g. Seeb" class="w-full bg-slate-50 border border-slate-200 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 rounded-xl px-3 py-1.5 text-xs transition duration-150">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Audit Date</label>
+          <input type="date" id="metaAuditDate" class="w-full bg-slate-50 border border-slate-200 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 rounded-xl px-3 py-1.5 text-xs font-bold transition duration-150">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Lead Auditor Name</label>
+          <input type="text" id="metaAuditor" placeholder="Name or credentials" class="w-full bg-slate-50 border border-slate-200 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 rounded-xl px-3 py-1.5 text-xs transition duration-150">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Clinic Status Target</label>
+          <select id="metaTargetStatus" class="w-full bg-slate-50 border border-slate-200 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 rounded-xl px-3 py-1.5 text-xs font-semibold transition duration-150">
+            <option value="90">Excellent Compliance (>90%)</option>
+            <option value="75">Acceptable Compliance (>75%)</option>
+            <option value="50">Basic Compliance (>50%)</option>
+          </select>
+        </div>
+        <div class="md:col-span-2 flex items-end justify-end gap-2 no-print">
+          <button onclick="prefillSampleData()" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl transition">
+            Load Mock Dataset
+          </button>
+          <button onclick="resetAuditForm()" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-3.5 py-2 rounded-xl transition">
+            Clear Forms
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scoring and Overview Dashboard (Dynamic) -->
+    <section class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+      
+      <!-- Primary Score Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col justify-between items-center text-center print-card lg:col-span-1">
+        <div>
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Overall Quality Index</span>
+          <div class="relative flex items-center justify-center my-3">
+            <svg class="w-28 h-28 transform -rotate-90">
+              <circle cx="56" cy="56" r="46" stroke="#f1f5f9" stroke-width="10" fill="transparent" />
+              <circle cx="56" cy="56" r="46" stroke="currentColor" stroke-width="10" fill="transparent" 
+                      id="qualityProgressCircle" stroke-dasharray="289.02" stroke-dashoffset="289.02"
+                      class="transition-all duration-500 ease-out text-rose-700" />
+            </svg>
+            <div class="absolute text-center">
+              <span class="text-2xl font-black text-slate-800" id="overallScorePct">0%</span>
+            </div>
+          </div>
+        </div>
+        <div class="w-full">
+          <div class="inline-flex items-center justify-center w-full px-2.5 py-1 rounded-xl text-[10px] font-bold" id="scoreBadge">
+            No Data Loaded
+          </div>
+        </div>
+      </div>
+
+      <!-- Compliance Breakdown Progress Bars -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 lg:col-span-3 print-card flex flex-col justify-between">
+        <div>
+          <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-4">Section Compliance Breakdown</h3>
+          <div class="space-y-3.5">
+            
+            <!-- Structure Score -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold mb-1">
+                <span class="text-slate-600">Part A: Structural Standards & Medical Supplies</span>
+                <span class="font-bold text-slate-800" id="structureScoreVal">0% (0/0)</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div id="structureBar" class="h-2 rounded-full transition-all duration-300 bg-slate-400" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Process Score -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold mb-1">
+                <span class="text-slate-600">Part B-1: Care Processes & Evaluation Protocols</span>
+                <span class="font-bold text-slate-800" id="processScoreVal">0%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div id="processBar" class="h-2 rounded-full transition-all duration-300 bg-slate-400" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Documentation Score -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold mb-1">
+                <span class="text-slate-600">Part B-2: Health Records & EMR Documentation</span>
+                <span class="font-bold text-slate-800" id="docScoreVal">0%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div id="docBar" class="h-2 rounded-full transition-all duration-300 bg-slate-400" style="width: 0%"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-[10px] text-slate-500">
+          <div>
+            <span class="block font-extrabold text-slate-800 text-sm" id="cntAvailable">0</span>
+            Available Items
+          </div>
+          <div>
+            <span class="block font-extrabold text-slate-800 text-sm" id="cntFullyMet">0</span>
+            Fully Met Process
+          </div>
+          <div>
+            <span class="block font-extrabold text-slate-800 text-sm" id="cntFlagged">0</span>
+            Deficits / Flags
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback Toast -->
+    <div id="saveToast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white py-3 px-5 rounded-2xl shadow-xl flex items-center gap-2.5 transition-opacity duration-300">
+      <div class="bg-green-500 p-1 rounded-full text-white">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+      </div>
+      <span class="text-xs font-semibold" id="toastMessage">Dashboard update saved.</span>
+    </div>
+
+    <!-- MAIN CHECKLIST INTERACTIVE SHEETS -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      
+      <!-- Interactive Form Container -->
+      <div class="xl:col-span-8 space-y-6">
+        
+        <!-- SECTION A -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden print-card">
+          <div id="sectAHeader" class="bg-slate-800 text-white p-4.5 flex justify-between items-center cursor-pointer transition-all duration-300" onclick="toggleAccordion('sectA')">
+            <div>
+              <span class="text-[9px] tracking-widest uppercase font-bold text-slate-400">Section A</span>
+              <h2 class="text-sm font-bold">Structure, Documents & Records (Checklist)</h2>
+            </div>
+            <svg class="w-4 h-4 transform transition-transform duration-200" id="sectA-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          </div>
+          <div id="sectA-content" class="p-5 space-y-5 transition-all duration-300">
+            
+            <!-- Section Tabs inside Section A for organization -->
+            <div class="flex gap-2 border-b border-slate-100 pb-3 overflow-x-auto scrollbar-hide no-print">
+              <button onclick="switchSubTab('A', 'layout')" id="tabBtn-A-layout" class="text-xs font-bold px-3 py-2 rounded-xl transition whitespace-nowrap">1. Physical Layout</button>
+              <button onclick="switchSubTab('A', 'manpower')" id="tabBtn-A-manpower" class="text-xs font-bold px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-50 whitespace-nowrap transition">2. Manpower</button>
+              <button onclick="switchSubTab('A', 'equipment')" id="tabBtn-A-equipment" class="text-xs font-bold px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-50 whitespace-nowrap transition">3. Equipment</button>
+              <button onclick="switchSubTab('A', 'pharmacy')" id="tabBtn-A-pharmacy" class="text-xs font-bold px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-50 whitespace-nowrap transition">4. Pharmacy</button>
+              <button onclick="switchSubTab('A', 'lab')" id="tabBtn-A-lab" class="text-xs font-bold px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-50 whitespace-nowrap transition">5. Lab Resources</button>
+            </div>
+
+            <!-- Panels -->
+            <div id="subTab-A-layout" class="sub-tab-panel space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>1.0 Clinic Layout & Organizational Materials</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">Observation (*)</span>
+              </h3>
+              <div id="layout-items" class="space-y-2"></div>
+            </div>
+
+            <div id="subTab-A-manpower" class="sub-tab-panel hidden space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>2.0 Clinical Manpower Standards</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">Staff Files/CV (#)</span>
+              </h3>
+              <div id="manpower-items" class="space-y-2"></div>
+            </div>
+
+            <div id="subTab-A-equipment" class="sub-tab-panel hidden space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>3.0 Equipment and Medical Supplies</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">Observation (*)</span>
+              </h3>
+              <div id="equipment-items" class="space-y-2"></div>
+            </div>
+
+            <div id="subTab-A-pharmacy" class="sub-tab-panel hidden space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>4.0 PHC Approved Medications List</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">Stock Observation (*)</span>
+              </h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="pharmacy-items"></div>
+            </div>
+
+            <div id="subTab-A-lab" class="sub-tab-panel hidden space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>5.0 Available Diagnostic / Laboratory Assets</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">Facility Check (*)</span>
+              </h3>
+              <div id="lab-items" class="space-y-2"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECTION B: CLINIC PROCESSES -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden print-card">
+          <div id="sectBHeader" class="bg-slate-800 text-white p-4.5 flex justify-between items-center cursor-pointer transition-all duration-300" onclick="toggleAccordion('sectB')">
+            <div>
+              <span class="text-[9px] tracking-widest uppercase font-bold text-slate-400">Section B-1</span>
+              <h2 class="text-sm font-bold">Clinical Care Processes (Observations & Interviews)</h2>
+            </div>
+            <svg class="w-4 h-4 transform transition-transform duration-200" id="sectB-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          </div>
+          <div id="sectB-content" class="p-5 space-y-5 transition-all duration-300">
+            
+            <div class="flex gap-2 border-b border-slate-100 pb-3 overflow-x-auto scrollbar-hide no-print">
+              <button onclick="switchSubTab('B', 'nurse')" id="tabBtn-B-nurse" class="text-xs font-bold px-3 py-2 rounded-xl transition whitespace-nowrap">6. Nurse Process</button>
+              <button onclick="switchSubTab('B', 'doctor')" id="tabBtn-B-doctor" class="text-xs font-bold px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-50 whitespace-nowrap transition">7. Doctor Process</button>
+            </div>
+
+            <div id="subTab-B-nurse" class="sub-tab-panel space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>6.0 Care Activities Performed by the Nurse</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">Observation (*) / Interview ($)</span>
+              </h3>
+              <div id="nurse-process-items" class="space-y-2"></div>
+            </div>
+
+            <div id="subTab-B-doctor" class="sub-tab-panel hidden space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>7.0 Care Activities Performed by the Doctor</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">Audit (*) & Interview ($)</span>
+              </h3>
+              <div id="doctor-process-items" class="space-y-2"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECTION C: MEDICAL DOCUMENTATION -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden print-card">
+          <div id="sectCHeader" class="bg-slate-800 text-white p-4.5 flex justify-between items-center cursor-pointer transition-all duration-300" onclick="toggleAccordion('sectC')">
+            <div>
+              <span class="text-[9px] tracking-widest uppercase font-bold text-slate-400">Section B-2</span>
+              <h2 class="text-sm font-bold">Medical Records & Documentation Metrics</h2>
+            </div>
+            <svg class="w-4 h-4 transform transition-transform duration-200" id="sectC-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          </div>
+          <div id="sectC-content" class="p-5 space-y-5 transition-all duration-300">
+            
+            <div class="flex gap-2 border-b border-slate-100 pb-3 overflow-x-auto scrollbar-hide no-print">
+              <button onclick="switchSubTab('C', 'nurse')" id="tabBtn-C-nurse" class="text-xs font-bold px-3 py-2 rounded-xl transition whitespace-nowrap">8. Nurse Documentation</button>
+              <button onclick="switchSubTab('C', 'doctor')" id="tabBtn-C-doctor" class="text-xs font-bold px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-50 whitespace-nowrap transition">9. Doctor Documentation</button>
+            </div>
+
+            <div id="subTab-C-nurse" class="sub-tab-panel space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>8.0 Registers & Follow-up Booklets Documentation</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">Records Audit (*)</span>
+              </h3>
+              <div id="nurse-doc-items" class="space-y-2"></div>
+            </div>
+
+            <div id="subTab-C-doctor" class="sub-tab-panel hidden space-y-3">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>9.0 Medical Record Complications & Plan Logs</span>
+                <span class="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">EMR Audit (*)</span>
+              </h3>
+              <div id="doctor-doc-items" class="space-y-2"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- CLINICAL OUTCOMES CALCULATOR -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 print-card">
+          <div class="border-b border-slate-100 pb-3 mb-4 flex justify-between items-center">
+            <div>
+              <span class="text-[9px] tracking-widest uppercase font-bold text-slate-500">Part C</span>
+              <h2 class="text-sm font-bold text-slate-800">Clinical Outcome Indicators</h2>
+            </div>
+            <span class="text-[9px] bg-slate-100 text-slate-600 font-bold px-2.5 py-0.5 rounded-full">MOH Core Metrics</span>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 mb-4 border border-slate-100 no-print text-[11px] text-slate-600 leading-relaxed">
+            <strong>Cohorts Evaluation:</strong> For each clinical indicator listed below, enter the compliant patient count (numerator) and the audited cohort sample size (denominator). The compliance indicator will update in real-time.
+          </div>
+
+          <!-- Dynamic Outcome Indicator Row Container -->
+          <div id="outcome-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+      </div>
+
+      <!-- SIDEBAR: QI PLAN & AUDIT INSIGHTS -->
+      <div class="xl:col-span-4 space-y-6">
+        
+        <!-- Audit Progress -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 print-card">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 pb-2 mb-4">Audit Status Monitor</h3>
+          
+          <div class="space-y-3.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-500 font-medium">Evaluation Completion Progress</span>
+              <span class="font-extrabold text-slate-800" id="completionPct">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div id="completionBar" class="h-2 rounded-full transition-all duration-300 bg-slate-500" style="width: 0%"></div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-3 mt-2 text-xs leading-relaxed space-y-2 text-slate-600">
+              <div class="flex justify-between font-medium">
+                <span>Structure Checklist:</span>
+                <span id="statStruct" class="font-bold">0 / 0</span>
+              </div>
+              <div class="flex justify-between font-medium">
+                <span>Process Evaluation:</span>
+                <span id="statProcess" class="font-bold">0 / 0</span>
+              </div>
+              <div class="flex justify-between font-medium">
+                <span>Documentation Audits:</span>
+                <span id="statDoc" class="font-bold">0 / 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Quality Improvement Actions Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 print-card">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2 mb-3">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+              Quality Improvement Gaps
+            </h3>
+            <span class="text-[10px] bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-bold" id="actionCount">0 Gaps</span>
+          </div>
+
+          <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">
+            The items below have been flagged as <strong>Unmet</strong>, <strong>Partially Met</strong>, or <strong>Missing</strong> within the active checklist profile.
+          </p>
+
+          <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1" id="actionPlanContainer">
+            <div class="text-center py-8 text-slate-400">
+              <svg class="w-7 h-7 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span class="text-xs">No clinic gaps recorded. Perfect compliance status!</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-center py-6 border-t border-slate-800 mt-12 no-print text-[11px]">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-bold text-slate-300">Hypertension & Diabetes Quality Audit Tool • Version 3.0</p>
+      <p class="mt-1">In support of the Department of Non-communicable Diseases, Ministry of Health, Sultanate of Oman.</p>
+    </div>
+  </footer>
+
+  <!-- DATA & LOGIC INTERFACE SCRIPT -->
+  <script>
+    // Unified Clinic Checklist configuration 
+    const clinicProfiles = {
+      htn: {
+        themeColor: 'red',
+        headerClass: 'from-red-700 via-rose-800 to-red-900',
+        textClass: 'text-red-700',
+        borderClass: 'border-rose-100',
+        bgLightClass: 'bg-red-50/50',
+        badgeClass: 'bg-red-100 text-red-800',
+        btnClass: 'border-red-700 bg-red-50 text-red-900',
+        structure: {
+          layout: [
+            { id: "1.1", text: "Hypertension clinic is available with an appointment system*", flag: "Establish hypertension clinic reservation scheduling system" },
+            { id: "1.2", text: "Fax appointment / automated E-referral system*", flag: "Implement automated E-referral pathways" },
+            { id: "1.3", text: "An updated Hypertension management guideline in the clinic*", flag: "Acquire latest MoH Hypertension management guidelines" },
+            { id: "1.4", text: "Hypertension National registers*", flag: "Establish clinical Hypertension National Register" },
+            { id: "1.5", text: "Diabetes/Hypertension follow up booklets*", flag: "Procure follow-up booklets for chronic disease monitoring" },
+            { id: "1.6", text: "Hypertension educational posters inside and outside the clinic*", flag: "Display up-to-date patient education posters" },
+            { id: "1.7", text: "Hypertension educational leaflets are available and distributed to patients*", flag: "Stock patient-facing leaflets and pamphlets" },
+            { id: "1.8", text: "List of defaulters is maintained and the patients are being traced*", flag: "Institute defaulter tracking & tracing protocols" }
+          ],
+          manpower: [
+            { id: "2.1", text: "Doctor running the clinic is a family physician, an internist, or GP trained on HTN management", flag: "Verify running physician has attended formal hypertension training" },
+            { id: "2.2", text: "At least two trained doctors to run the clinic #", flag: "Verify secondary doctor backup trained in hypertension" },
+            { id: "2.3", text: "At least two trained nurses to run the clinic #", flag: "Verify second nurse trained in clinic procedures" },
+            { id: "2.4", text: "Health Educator / Dietician available", flag: "Ensure clinical access to health educator / certified dietician" },
+            { id: "2.5", text: "At least one CME activity on hypertension per year", flag: "Verify and schedule annual clinical hypertension CME" }
+          ],
+          equipment: [
+            { id: "3.1", text: "A clean examining couch with linen*", flag: "Replace or clean examining couch linens" },
+            { id: "3.2", text: "Sharps disposal container safely placed*", flag: "Ensure immediate safety access to sharps containers" },
+            { id: "3.3", text: "Disposable gloves available and accessible*", flag: "Replenish standard sterile/disposable glove reserves" },
+            { id: "3.4", text: "Calibrated sphygmomanometer with 3 cuffs & stethoscope in good working condition in clinic, triage & treatment rooms*", flag: "Calibrate BP devices and secure three different cuff sizes" },
+            { id: "3.5", text: "Weighing scale and height scale in good working condition*", flag: "Validate/calibrate mechanical weighing and height scale mechanisms" },
+            { id: "3.6", text: "Measuring tape for waist circumference*", flag: "Supply standard clinical tape measures" },
+            { id: "3.7", text: "Ophthalmoscope available and working*", flag: "Procure or repair ophthalmoscope for retinopathy checks" },
+            { id: "3.8", text: "Venipuncture set ready in treatment area*", flag: "Stock venipuncture blood drawing equipment/tubes" },
+            { id: "3.9", text: "ECG machine in fully functional order*", flag: "Ensure access/repair to functional diagnostic ECG machine" },
+            { id: "3.10", text: "X-ray machine on-site or formal referral pathways*", flag: "Resolve clinical access routes for chest/diagnostic X-rays" }
+          ],
+          pharmacy: [
+            { id: "4.1.1", text: "Hydrochlorothiazide 25mg Tablet", flag: "Order Hydrochlorothiazide 25mg tablets" },
+            { id: "4.1.2", text: "Frusemide 40 mg Tablet", flag: "Order Frusemide 40mg tablets" },
+            { id: "4.1.3", text: "Spironolactone 25mg, 100mg Tablets", flag: "Order Spironolactone tablets" },
+            { id: "4.1.4", text: "Metolazone 5mg Tablet", flag: "Order Metolazone 5mg tablets" },
+            { id: "4.1.5", text: "Atenolol 25mg, 50mg, 100mg Tablets", flag: "Order Atenolol tablets" },
+            { id: "4.1.6", text: "Methyldopa 250mg Tablet", flag: "Order Methyldopa 250mg tablets" },
+            { id: "4.1.7", text: "Carvedilol 6.25mg, 25mg Tablets", flag: "Order Carvedilol tablets" },
+            { id: "4.1.8", text: "Labetolol 100mg Tablet", flag: "Order Labetalol tablets" },
+            { id: "4.1.9", text: "Amlodipine 5mg Tablet", flag: "Order Amlodipine 5mg tablets" },
+            { id: "4.1.10", text: "Captopril 25mg Tablet", flag: "Order Captopril 25mg tablets" },
+            { id: "4.1.11", text: "Lisinopril 5mg, 10mg Tablets", flag: "Order Lisinopril tablets" },
+            { id: "4.1.12", text: "Valsartan 80mg, 160mg Tablets", flag: "Order Valsartan tablets" },
+            { id: "4.1.13", text: "Glyceryl trinitrate 0.5mg sublingual Tablet", flag: "Order GTN sublingual tablets" },
+            { id: "4.1.14", text: "Isosorbide dinitrate 10mg, 40mg SR Tablets", flag: "Order Isosorbide dinitrate tablets" },
+            { id: "4.1.15", text: "Hydralazine 25mg Tablet", flag: "Order Hydralazine 25mg tablets" },
+            { id: "4.1.16", text: "Aspirin 75-100mg Tablet", flag: "Order low-dose Aspirin tablets" },
+            { id: "4.1.17", text: "Atorvastatin 10mg, 40mg Tablets", flag: "Order Atorvastatin tablets" },
+            { id: "4.1.18", text: "Fenofibrate 300mg cap OR Bezafibrate 400mg tab", flag: "Order Fenofibrate/Bezafibrate" }
+          ],
+          lab: [
+            { id: "5.1", text: "Full Blood Count (FBC)", flag: "Establish pathway to complete Full Blood Count diagnostics" },
+            { id: "5.2", text: "Colorimeter machine to check venous glucose level", flag: "Source or calibrate venous blood glucose testing equipment" },
+            { id: "5.3", text: "Serum creatinine and electrolytes", flag: "Ensure creatinine & renal electrolyte assays are operational" },
+            { id: "5.4", text: "Liver Function test (LFT)", flag: "Ensure liver function test profiles are available" },
+            { id: "5.5", text: "Thyroid Function test (TFT)", flag: "Secure thyroid function diagnostic pipelines" },
+            { id: "5.6", text: "Lipid profile", flag: "Enable fast-track lipid profile assessments" },
+            { id: "5.7", text: "Urine strips for ketone, protein and glucose detection", flag: "Procure and distribute colorimetric urine test strips" },
+            { id: "5.8", text: "Urine microscopy", flag: "Equip clinic lab for routine urinary sediment analysis" },
+            { id: "5.9", text: "Urine microalbumin (Albumin to creatinine ratio)", flag: "Institute pathways for microalbuminuria ACR screenings" }
+          ]
+        },
+        process: {
+          nurse: [
+            { id: "6.1.1", text: "Nurse maintains patient’s privacy*", flag: "Construct visual privacy guards in triage" },
+            { id: "6.1.2", text: "Checks and records vital signs: FBS/RBS, BP, Height, weight & waist circ in follow up booklets*", flag: "Train nurse on booklet vital signs documentation" },
+            { id: "6.1.3", text: "Registers the patients in the National register at first appointment and annually*", flag: "Ensure nurse logs patients in the HTN National register" },
+            { id: "6.1.4", text: "Assists the doctor in blood collection (venipuncture)", flag: "Define nurse support procedures for phlebotomy" }
+          ],
+          doctor: [
+            { id: "7.1", text: "Takes detailed past and current medical history*", flag: "Enforce medical history intake guidelines" },
+            { id: "7.2", text: "Reviews the patient’s medications, doses and compliance*", flag: "Audit compliance assessment steps" },
+            { id: "7.3", text: "Reviews the patient’s latest investigations*", flag: "Ensure review of active diagnostics" },
+            { id: "7.4", text: "Adjusts the patient’s medication doses if required*$", flag: "Audit dose optimization behaviors against target algorithms" },
+            { id: "7.5.a", text: "Performs cardiovascular examination and ECG*", flag: "Standardize cardiovascular exams & ECG audits" },
+            { id: "7.5.b", text: "Performs chest examination*", flag: "Audit records for pulmonary auscultations" },
+            { id: "7.5.c", text: "Performs abdominal examination (if required)*", flag: "Evaluate secondary hypertension exams" },
+            { id: "7.5.d", text: "Performs neurological examination (if required)*", flag: "Assess neurological check protocols" },
+            { id: "7.6", text: "Requests blood investigations at diagnosis, annually and when required*$", flag: "Mandate annual baseline lab panels" },
+            { id: "7.7", text: "Ensures referral to the dietician at diagnosis, annually and when required*$", flag: "Refer patients to clinical dietician" },
+            { id: "7.9", text: "Referral to Cardiology or nephrology clinics (if required)*$", flag: "Establish secondary cardiorenal referral logs" }
+          ]
+        },
+        documentation: {
+          nurse: [
+            { id: "8.1", text: "Documents all vital signs in the booklets*", flag: "Audit booklet completion rates by nurses" },
+            { id: "8.2", text: "Documents medical history and annual investigations in register*", flag: "Audit register entries against patient lab records" },
+            { id: "8.3", text: "The register is updated*", flag: "Audit central register accuracy" },
+            { id: "8.4", text: "Documents requested procedures in the electronic system*", flag: "Verify EMR entry of clinic procedures" }
+          ],
+          doctor: [
+            { id: "9.1", text: "Documents medical history of the patient*", flag: "Audit EMR for clinical history narrative logs" },
+            { id: "9.2", text: "Documents any complications of the patient*", flag: "Enforce complications tracking logs" },
+            { id: "9.3", text: "The 10 year CVD risk is calculated and documented*", flag: "Calculate 10-year CVD risk score in notes" },
+            { id: "9.4", text: "The ICD coding is updated*", flag: "Verify active update of EMR ICD codes" },
+            { id: "9.5", text: "Documents exam details including the ECG result*", flag: "Review objective doctor write-up of ECG results" },
+            { id: "9.6", text: "Documents any changes in medications and updates in management*", flag: "Verify change rationales are logged in notes" }
+          ]
+        },
+        outcomes: [
+          { key: "uncontrolled", desc: "Percentage of HTN patients whose average BP is ≥ 140/90", dNum: 30, dDen: 100 },
+          { key: "controlled", desc: "Percentage of HTN patients whose average BP is < 140/90", dNum: 70, dDen: 100 },
+          { key: "egfrRisk", desc: "Percentage of HTN patients whose eGFR < 60 ml/min/1.73m²", dNum: 8, dDen: 100 }
+        ]
+      },
+      dm: {
+        themeColor: 'teal',
+        headerClass: 'from-teal-700 via-emerald-800 to-teal-900',
+        textClass: 'text-teal-700',
+        borderClass: 'border-emerald-100',
+        bgLightClass: 'bg-teal-50/50',
+        badgeClass: 'bg-teal-100 text-teal-800',
+        btnClass: 'border-teal-700 bg-teal-50 text-teal-900',
+        structure: {
+          layout: [
+            { id: "1.1", text: "Diabetes clinic is available with an appointment system*", flag: "Setup diabetes reservation scheduling system" },
+            { id: "1.2", text: "Fax appointment / automated E-referral system*", flag: "Integrate automated E-referral pathways" },
+            { id: "1.3", text: "An updated diabetes management guideline is available in the clinic*", flag: "Acquire latest MoH Diabetes Guidelines" },
+            { id: "1.4", text: "Diabetes National registers*", flag: "Establish physical or digital Diabetes National Register" },
+            { id: "1.5", text: "Diabetes/Hypertension follow up booklets*", flag: "Procure follow-up booklets for chronic disease monitoring" },
+            { id: "1.6", text: "Diabetes educational posters inside and outside the clinic*", flag: "Post up-to-date diabetes patient education posters" },
+            { id: "1.7", text: "Diabetes educational leaflets are available and distributed to patients*", flag: "Stock patient-facing diabetes leaflets and pamphlets" },
+            { id: "1.8", text: "List of defaulters is maintained and the patients are being traced*", flag: "Institute diabetes defaulter tracking & tracing protocol" }
+          ],
+          manpower: [
+            { id: "2.1", text: "Doctor running clinic has 6 months NDEC training, or 1 week diabetes workshop + clinical attachment with diabetologist/endocrinologist #", flag: "Ensure doctor has completed NDEC training/clinical attachment" },
+            { id: "2.2", text: "At least two trained doctors to run clinic #", flag: "Schedule or train secondary doctor backup" },
+            { id: "2.3", text: "Nurse running clinic has attended 5 days training, special training on foot care, or trained as educator #", flag: "Verify nurse 5-day training/foot care specialization" },
+            { id: "2.4", text: "At least two trained nurses to run the clinics #", flag: "Confirm backup diabetic trained nurse availability" },
+            { id: "2.5", text: "Trained dietician on dietary management of diabetes #", flag: "Secure dietician hours for diabetic nutrition counselling" },
+            { id: "2.6", text: "At least one CME activity on Diabetes per year", flag: "Confirm annual diabetes CME completion" }
+          ],
+          equipment: [
+            { id: "3.1", text: "A clean examining couch with linen*", flag: "Replace or clean examining couch linens" },
+            { id: "3.2", text: "Glucometers in good working condition in clinic, triage & treatment rooms*", flag: "Calibrate and source active glucometers in all 3 areas" },
+            { id: "3.3", text: "Single use lancets*", flag: "Supply clinical single-use safety lancets" },
+            { id: "3.4", text: "Individually packed blood glucose test strips*", flag: "Stock individually sealed blood glucose test strips" },
+            { id: "3.5", text: "Sharps disposal container*", flag: "Ensure immediate safety access to sharps containers" },
+            { id: "3.6", text: "Disposable gloves*", flag: "Replenish standard sterile/disposable glove reserves" },
+            { id: "3.7", text: "Calibrated sphygmomanometer with 3 cuffs & stethoscope in good working condition in clinic, triage & treatment rooms*", flag: "Calibrate BP devices and secure three different cuff sizes" },
+            { id: "3.8", text: "Weighing scale and height scale in good working condition*", flag: "Validate/calibrate mechanical weighing and height scale mechanisms" },
+            { id: "3.9", text: "Measuring tape for waist circumference*", flag: "Supply standard clinical tape measures" },
+            { id: "3.10", text: "Monofilaments*", flag: "Supply 10g monofilaments for sensory neuropathy screenings" },
+            { id: "3.11", text: "Tuning Fork 128 Hz frequency*", flag: "Procure 128 Hz tuning forks for vibration perception testing" },
+            { id: "3.12", text: "Ophthalmoscope*", flag: "Procure or repair ophthalmoscope for retinopathy checks" },
+            { id: "3.13", text: "Patella Hammer*", flag: "Provide Patella hammers for deep tendon reflex tests" },
+            { id: "3.14", text: "Venipuncture set ready in treatment area*", flag: "Stock venipuncture blood drawing equipment/tubes" },
+            { id: "3.15", text: "ECG machine in fully functional order*", flag: "Ensure access/repair to functional diagnostic ECG machine" },
+            { id: "3.16", text: "X-ray machine on-site or formal referral pathways*", flag: "Resolve clinical access routes for chest/diagnostic X-rays" }
+          ],
+          pharmacy: [
+            { id: "4.1.1", text: "Metformin 500mg tablet", flag: "Order Metformin 500mg tablets" },
+            { id: "4.1.2", text: "Gliclazide 80 mg tablet", flag: "Order Gliclazide 80mg tablets" },
+            { id: "4.1.3", text: "Glibenclamide 5mg tablet", flag: "Order Glibenclamide 5mg tablets" },
+            { id: "4.1.4", text: "Glimepiride 2mg, 4mg tablet", flag: "Order Glimepiride tablets" },
+            { id: "4.1.5", text: "Sitagliptin 50mg tablet", flag: "Order Sitagliptin 50mg tablets" },
+            { id: "4.1.6", text: "Short acting soluble human insulin 100 units/ml, 10 ml vial", flag: "Order Short acting human insulin vials" },
+            { id: "4.1.7", text: "Short acting soluble human insulin 100 units/ml, 3ml cartridge", flag: "Order Short acting human insulin cartridges" },
+            { id: "4.1.8", text: "Intermediate acting NPH insulin 100u/ml, 10ml vial", flag: "Order NPH human insulin vials" },
+            { id: "4.1.9", text: "Intermediate acting NPH insulin 100u/ml, 3ml cartridge", flag: "Order NPH human insulin cartridges" },
+            { id: "4.1.10", text: "Recombinant regular 30% and NPH 70% (Mixtard) 10ml vial", flag: "Order Mixtard 10ml vials" },
+            { id: "4.1.11", text: "Recombinant regular 30% and NPH 70% (Mixtard) 3ml cartridge", flag: "Order Mixtard 3ml cartridges" },
+            { id: "4.1.12", text: "Biphasic Insulin Aspart (50/50) 100 units/3ml", flag: "Order Biphasic Insulin Aspart cartridges" },
+            { id: "4.1.13", text: "Insulin glargine long-acting recombinant human analogue pen", flag: "Order Insulin glargine long acting prefilled pens" },
+            { id: "4.2", text: "Insulin is kept in the refrigerator and storing temperature is monitored*", flag: "Monitor and record refrigerator temperatures daily" },
+            { id: "4.3", text: "Reusable insulin pens", flag: "Source and supply reusable insulin pen devices" }
+          ],
+          lab: [
+            { id: "5.1", text: "Full Blood Count (FBC)", flag: "Establish active pathway to complete Full Blood Count diagnostics" },
+            { id: "5.2", text: "Colorimeter machine to check venous glucose level", flag: "Source or calibrate venous blood glucose testing equipment" },
+            { id: "5.3", text: "Glycosylated Haemoglobin (HbA1C)", flag: "Equip clinic or diagnostic partner with HbA1c testing" },
+            { id: "5.4", text: "Serum creatinine and electrolytes", flag: "Ensure creatinine & renal electrolyte assays are operational" },
+            { id: "5.5", text: "Liver Function test (LFT)", flag: "Ensure liver function test profiles are available" },
+            { id: "5.6", text: "Thyroid Function test (TFT)", flag: "Secure thyroid function diagnostic pipelines" },
+            { id: "5.7", text: "Lipid profile", flag: "Enable fast-track lipid profile assessments" },
+            { id: "5.8", text: "Urine strips for ketone, protein and glucose detection", flag: "Procure and distribute colorimetric urine test strips" },
+            { id: "5.9", text: "Urine microscopy", flag: "Equip clinic lab for routine urinary sediment analysis" },
+            { id: "5.10", text: "Urine microalbumin (Albumin to creatinine ratio)", flag: "Institute pathways for microalbuminuria ACR screenings" }
+          ]
+        },
+        process: {
+          nurse: [
+            { id: "6.1.1", text: "Nurse maintains patient’s privacy during triage*", flag: "Construct visual privacy guards in triage area" },
+            { id: "6.1.2", text: "Checks and records vital signs: FBS/RBS, Height, weight & waist circ in follow up booklets*", flag: "Train nurse on comprehensive diabetes booklet documentation" },
+            { id: "6.1.3", text: "Registers the patients in the National register at first appointment and annually*", flag: "Log patients in the Diabetes National Register" },
+            { id: "6.1.4", text: "Examines patient's feet and gives advice on foot care*$", flag: "Ensure nurse foot examinations and foot-care advice take place" },
+            { id: "6.1.5", text: "Assists doctor in examining insulin injection sites and technique if on insulin*$", flag: "Incorporate regular insulin injection site assessments" },
+            { id: "6.1.6", text: "Assists the doctor in blood collection (venipuncture)", flag: "Define nurse support procedures for phlebotomy" }
+          ],
+          doctor: [
+            { id: "7.1", text: "Takes detailed past and current medical history*", flag: "Enforce medical history intake guidelines" },
+            { id: "7.2", text: "Reviews the patient’s medications, doses and compliance*", flag: "Audit compliance assessment steps" },
+            { id: "7.3", text: "Reviews the patient’s latest investigations*", flag: "Ensure review of active diagnostics" },
+            { id: "7.4", text: "Adjusts the patient’s medication doses if required*$", flag: "Audit dose optimization behaviors against target algorithms" },
+            { id: "7.5.a", text: "Performs cardiovascular examination and ECG*", flag: "Standardize cardiovascular exams & ECG audits" },
+            { id: "7.5.b", text: "Performs chest examination*", flag: "Audit records for pulmonary auscultations" },
+            { id: "7.5.c", text: "Performs abdominal examination (if required)*", flag: "Evaluate secondary hypertension exams" },
+            { id: "7.5.d", text: "Performs feet examination*", flag: "Standardize routine clinical diabetic feet assessments" },
+            { id: "7.5.e", text: "Performs neurological examination (if required)*", flag: "Assess neurological check protocols" },
+            { id: "7.6", text: "Requests blood investigations at diagnosis, annually and when indicated*$", flag: "Mandate annual baseline lab panels" },
+            { id: "7.7", text: "Ensures referral to the dietician at diagnosis, annually and when required*$", flag: "Refer patients to clinical dietician" },
+            { id: "7.8", text: "Referral to ophthalmology at diagnosis, annually and when required*$", flag: "Refer patients to clinical ophthalmology" },
+            { id: "7.9", text: "Referral to foot, nephrology or endocrinology clinics (if required)*$", flag: "Review protocol for cardiorenal specialty referrals" }
+          ]
+        },
+        documentation: {
+          nurse: [
+            { id: "8.1", text: "Documents all vital signs in the booklets*", flag: "Audit booklet completion rates by nurses" },
+            { id: "8.2", text: "Documents medical history and annual investigations in register*", flag: "Audit register entries against patient lab records" },
+            { id: "8.3", text: "The register is updated*", flag: "Audit central register accuracy" },
+            { id: "8.4", text: "Documents requested procedures in the electronic system*", flag: "Verify EMR entry of clinic procedures" }
+          ],
+          doctor: [
+            { id: "9.1", text: "Documents medical history of the patient*", flag: "Audit EMR for clinical history narrative logs" },
+            { id: "9.2", text: "Documents any complications of the patient*", flag: "Enforce complications tracking logs" },
+            { id: "9.3", text: "The 10 year CVD risk is calculated and documented*", flag: "Calculate 10-year CVD risk score in notes" },
+            { id: "9.4", text: "The ICD coding is updated*", flag: "Verify active update of EMR ICD codes" },
+            { id: "9.5", text: "Documents exam details including the ECG result*", flag: "Review objective doctor write-up of ECG results" },
+            { id: "9.6", text: "Documents eye examination feedback*", flag: "Enforce eye exam feedback logging" },
+            { id: "9.7", text: "Documents any changes in medications and updates in management*", flag: "Verify change rationales are logged in notes" }
+          ]
+        },
+        outcomes: [
+          { key: "hba1c_less_7", desc: "Percentage of DM patients whose latest HbA1C is < 7%", dNum: 45, dDen: 100 },
+          { key: "hba1c_7_89", desc: "Percentage of DM patients whose latest HbA1C is between 7 to 8.9%", dNum: 35, dDen: 100 },
+          { key: "hba1c_greater_9", desc: "Percentage of DM patients whose latest HbA1C is ≥ 9%", dNum: 20, dDen: 100 },
+          { key: "bp_greater_140_90", desc: "Percentage of DM patients whose BP is ≥ 140/90", dNum: 30, dDen: 100 },
+          { key: "bp_less_140_90", desc: "Percentage of DM patients whose BP is < 140/90", dNum: 70, dDen: 100 },
+          { key: "proteinuria_ace_arb", desc: "Percentage of DM patients with proteinuria on ACEI or ARBs", dNum: 15, dDen: 100 },
+          { key: "egfr_less_60", desc: "Percentage of DM patients with eGFR < 60 ml/min/1.73m²", dNum: 12, dDen: 100 },
+          { key: "ldl_greater_2_6", desc: "Percentage of DM patients with LDLc ≥ 2.6 mmol/l", dNum: 40, dDen: 100 },
+          { key: "bmi_greater_24", desc: "Percentage of DM patients with BMI > 24.9", dNum: 55, dDen: 100 },
+          { key: "ophthalm_yearly", desc: "Percentage of DM patients seen by Ophthalmology at least once/year", dNum: 60, dDen: 100 }
+        ]
+      }
+    };
+
+    // State schema
+    let auditState = {
+      meta: {
+        clinicName: "",
+        governorate: "",
+        wilayat: "",
+        auditDate: "",
+        auditor: "",
+        targetStatus: "90"
+      },
+      activeMode: "htn", // Default toggle is Hypertension clinic
+      htn: {
+        answers: {},
+        indicators: {}
+      },
+      dm: {
+        answers: {},
+        indicators: {}
+      }
+    };
+
+    // Switch dynamic modes
+    function setClinicMode(mode) {
+      auditState.activeMode = mode;
+      
+      // Update toggle buttons look
+      const isHtn = (mode === 'htn');
+      const htnBtn = document.getElementById('modeBtn-htn');
+      const dmBtn = document.getElementById('modeBtn-dm');
+      const header = document.getElementById('appHeader');
+      const headerIcon = document.getElementById('headerIcon');
+      const printTitle = document.getElementById('printReportTitle');
+
+      if (isHtn) {
+        htnBtn.className = "px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 bg-white text-red-900 shadow-sm";
+        dmBtn.className = "px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 text-white hover:bg-white/10";
+        header.className = "bg-gradient-to-r from-red-700 via-rose-800 to-red-900 text-white shadow-lg transition-all duration-500 no-print";
+        headerIcon.className = "w-9 h-9 text-red-700 transition-colors duration-500";
+        printTitle.innerText = "HYPERTENSION CLINIC QUALITY AUDIT REPORT";
+      } else {
+        htnBtn.className = "px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 text-white hover:bg-white/10";
+        dmBtn.className = "px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 bg-white text-teal-900 shadow-sm";
+        header.className = "bg-gradient-to-r from-teal-700 via-emerald-800 to-teal-900 text-white shadow-lg transition-all duration-500 no-print";
+        headerIcon.className = "w-9 h-9 text-teal-700 transition-colors duration-500";
+        printTitle.innerText = "DIABETES CLINIC QUALITY AUDIT REPORT";
+      }
+
+      // Re-initialize layouts and rebuild HTML dynamically
+      initializeChecklist();
+      saveDraft();
+    }
+
+    // Accordion
+    function toggleAccordion(id) {
+      const el = document.getElementById(`${id}-content`);
+      const arrow = document.getElementById(`${id}-arrow`);
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        arrow.classList.remove('rotate-180');
+      } else {
+        el.classList.add('hidden');
+        arrow.classList.add('rotate-180');
+      }
+    }
+
+    // Switching sections subtabs
+    function switchSubTab(parentSection, subTabName) {
+      const mode = auditState.activeMode;
+      const profile = clinicProfiles[mode];
+
+      const panels = document.querySelectorAll(`[id^="subTab-${parentSection}-"]`);
+      panels.forEach(p => p.classList.add('hidden'));
+
+      const buttons = document.querySelectorAll(`[id^="tabBtn-${parentSection}-"]`);
+      buttons.forEach(b => {
+        b.className = "text-xs font-bold px-3.5 py-2 rounded-xl text-slate-500 hover:bg-slate-50 whitespace-nowrap transition";
+      });
+
+      document.getElementById(`subTab-${parentSection}-${subTabName}`).classList.remove('hidden');
+
+      const activeBtn = document.getElementById(`tabBtn-${parentSection}-${subTabName}`);
+      activeBtn.className = `text-xs font-bold px-3.5 py-2 rounded-xl border ${profile.btnClass} whitespace-nowrap transition`;
+    }
+
+    // Dynamic builders
+    function initializeChecklist() {
+      const mode = auditState.activeMode;
+      const data = clinicProfiles[mode];
+
+      // Physical layout
+      document.getElementById('layout-items').innerHTML = data.structure.layout.map(item => generateStructureRow(item)).join('');
+      // Manpower
+      document.getElementById('manpower-items').innerHTML = data.structure.manpower.map(item => generateStructureRow(item)).join('');
+      // Equipment
+      document.getElementById('equipment-items').innerHTML = data.structure.equipment.map(item => generateStructureRow(item)).join('');
+      // Pharmacy
+      document.getElementById('pharmacy-items').innerHTML = data.structure.pharmacy.map(item => generateStructureRow(item)).join('');
+      // Lab
+      document.getElementById('lab-items').innerHTML = data.structure.lab.map(item => generateStructureRow(item)).join('');
+
+      // Process
+      document.getElementById('nurse-process-items').innerHTML = data.process.nurse.map(item => generateProcessRow(item)).join('');
+      document.getElementById('doctor-process-items').innerHTML = data.process.doctor.map(item => generateProcessRow(item)).join('');
+
+      // Documentation
+      document.getElementById('nurse-doc-items').innerHTML = data.documentation.nurse.map(item => generateProcessRow(item)).join('');
+      document.getElementById('doctor-doc-items').innerHTML = data.documentation.doctor.map(item => generateProcessRow(item)).join('');
+
+      // Populate Indicators
+      buildOutcomeForm();
+
+      // Reset tabs visual state for layout/nurse subpanels
+      switchSubTab('A', 'layout');
+      switchSubTab('B', 'nurse');
+      switchSubTab('C', 'nurse');
+
+      // Re-populate state answers if exists
+      restoreCurrentClinicAnswers();
+      calculateScores();
+    }
+
+    function generateStructureRow(item) {
+      return `
+        <div class="p-2.5 bg-slate-50 hover:bg-slate-100/80 rounded-xl border border-slate-100 flex flex-col sm:flex-row gap-2 justify-between items-start sm:items-center transition duration-150">
+          <div class="flex gap-2 items-start">
+            <span class="text-[10px] font-black text-slate-400 bg-slate-200/50 px-2 py-0.5 rounded-md mt-0.5">${item.id}</span>
+            <p class="text-[11px] font-semibold text-slate-700 leading-snug">${item.text}</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 no-print shadow-sm">
+              <button onclick="setAnswer('${item.id}', 'Available')" id="btn-${item.id}-Available" class="px-2.5 py-1 text-[9px] font-bold rounded-md hover:bg-slate-50 transition">Available</button>
+              <button onclick="setAnswer('${item.id}', 'Not Available')" id="btn-${item.id}-NotAvailable" class="px-2.5 py-1 text-[9px] font-bold rounded-md hover:bg-slate-50 transition text-red-600">Missing</button>
+            </div>
+            <input type="text" id="rem-${item.id}" placeholder="Remarks" oninput="setRemark('${item.id}', this.value)" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[10px] focus:ring-slate-500 w-24 sm:w-32 h-6.5">
+          </div>
+        </div>
+      `;
+    }
+
+    function generateProcessRow(item) {
+      return `
+        <div class="p-3 bg-slate-50 hover:bg-slate-100/80 rounded-xl border border-slate-150 flex flex-col md:flex-row gap-2 justify-between items-start md:items-center transition duration-150">
+          <div class="flex gap-2 items-start">
+            <span class="text-[10px] font-black text-slate-400 bg-slate-200/50 px-2 py-0.5 rounded-md mt-0.5">${item.id}</span>
+            <p class="text-[11px] font-semibold text-slate-700 leading-snug">${item.text}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 w-full md:w-auto justify-end">
+            <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 no-print shadow-sm">
+              <button onclick="setAnswer('${item.id}', 'Fully Met')" id="btn-${item.id}-FullyMet" class="px-2 py-0.5 text-[9px] font-bold rounded-md transition hover:bg-slate-50 text-emerald-600">Fully</button>
+              <button onclick="setAnswer('${item.id}', 'Partially Met')" id="btn-${item.id}-PartiallyMet" class="px-2 py-0.5 text-[9px] font-bold rounded-md transition hover:bg-slate-50 text-amber-600">Partial</button>
+              <button onclick="setAnswer('${item.id}', 'UN Met')" id="btn-${item.id}-UNMet" class="px-2 py-0.5 text-[9px] font-bold rounded-md transition hover:bg-slate-50 text-red-600">Unmet</button>
+              <button onclick="setAnswer('${item.id}', 'NA')" id="btn-${item.id}-NA" class="px-2 py-0.5 text-[9px] font-bold rounded-md transition hover:bg-slate-50 text-slate-400">N/A</button>
+            </div>
+            <input type="text" id="rem-${item.id}" placeholder="Remarks" oninput="setRemark('${item.id}', this.value)" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[10px] focus:ring-slate-500 w-full md:w-36 h-6.5">
+          </div>
+        </div>
+      `;
+    }
+
+    // Dynamically build the clinical indicators outcomes forms
+    function buildOutcomeForm() {
+      const mode = auditState.activeMode;
+      const outcomes = clinicProfiles[mode].outcomes;
+      const targetDiv = document.getElementById('outcome-container');
+      
+      targetDiv.innerHTML = outcomes.map((ind, i) => {
+        // Find existing state values or use standard fallbacks
+        if (!auditState[mode].indicators[ind.key]) {
+          auditState[mode].indicators[ind.key] = { num: ind.dNum, den: ind.dDen };
+        }
+        const stateVal = auditState[mode].indicators[ind.key];
+
+        return `
+          <div class="p-3 border border-slate-100 rounded-xl bg-slate-50/50 flex flex-col justify-between">
+            <span class="text-[10px] font-bold text-slate-600 mb-2 block leading-snug">${ind.desc}</span>
+            <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+              <div class="flex items-center gap-1 text-[11px]">
+                <input type="number" value="${stateVal.num}" min="0" oninput="setOutcomeIndicator('${ind.key}', 'num', this.value)" class="w-12 text-center font-bold bg-white border border-slate-200 rounded-lg p-1 text-[11px] focus:ring-1">
+                <span class="text-slate-400">/</span>
+                <input type="number" value="${stateVal.den}" min="1" oninput="setOutcomeIndicator('${ind.key}', 'den', this.value)" class="w-12 text-center font-bold bg-white border border-slate-200 rounded-lg p-1 text-[11px] focus:ring-1">
+              </div>
+              <div class="text-right">
+                <span id="badge-${ind.key}" class="text-xs font-black px-2.5 py-1 rounded-lg">0%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      recalcOutcomes();
+    }
+
+    // Set answers in state
+    function setAnswer(id, val) {
+      const mode = auditState.activeMode;
+      if (!auditState[mode].answers[id]) {
+        auditState[mode].answers[id] = { answer: "", remarks: "" };
+      }
+      auditState[mode].answers[id].answer = val;
+      updateButtonUI(id, val);
+      calculateScores();
+      saveDraft();
+    }
+
+    // Remarks
+    function setRemark(id, val) {
+      const mode = auditState.activeMode;
+      if (!auditState[mode].answers[id]) {
+        auditState[mode].answers[id] = { answer: "", remarks: "" };
+      }
+      auditState[mode].answers[id].remarks = val;
+      calculateScores();
+      saveDraft();
+    }
+
+    // Set Outcome Inputs
+    function setOutcomeIndicator(key, field, val) {
+      const mode = auditState.activeMode;
+      const intVal = parseInt(val) || 0;
+      auditState[mode].indicators[key][field] = intVal;
+      recalcOutcomes();
+      saveDraft();
+    }
+
+    // Render active button highlights
+    function updateButtonUI(id, selectedVal) {
+      const buttonTypes = ['Available', 'Not Available', 'Fully Met', 'Partially Met', 'UN Met', 'NA'];
+      buttonTypes.forEach(type => {
+        const btn = document.getElementById(`btn-${id}-${type.replace(' ', '')}`);
+        if (btn) {
+          btn.className = "px-2 py-0.5 text-[9px] font-bold rounded-md transition hover:bg-slate-50 text-slate-500";
+          if (type === 'Not Available' || type === 'UN Met') btn.classList.add('text-rose-500');
+          if (type === 'Fully Met') btn.classList.add('text-emerald-500');
+          if (type === 'Partially Met') btn.classList.add('text-amber-500');
+
+          if (type === selectedVal) {
+            if (type === 'Available' || type === 'Fully Met') {
+              btn.className = "px-2 py-0.5 text-[9px] font-bold rounded-md bg-emerald-600 text-white shadow-sm";
+            } else if (type === 'Not Available' || type === 'UN Met') {
+              btn.className = "px-2 py-0.5 text-[9px] font-bold rounded-md bg-red-600 text-white shadow-sm";
+            } else if (type === 'Partially Met') {
+              btn.className = "px-2 py-0.5 text-[9px] font-bold rounded-md bg-amber-500 text-white shadow-sm";
+            } else {
+              btn.className = "px-2 py-0.5 text-[9px] font-bold rounded-md bg-slate-500 text-white shadow-sm";
+            }
+          }
+        }
+      });
+    }
+
+    // Restore buttons for currently selected clinic mode
+    function restoreCurrentClinicAnswers() {
+      const mode = auditState.activeMode;
+      const answers = auditState[mode].answers;
+      Object.keys(answers).forEach(id => {
+        const item = answers[id];
+        if (item.answer) {
+          updateButtonUI(id, item.answer);
+        }
+        const remarkField = document.getElementById(`rem-${id}`);
+        if (remarkField) {
+          remarkField.value = item.remarks || "";
+        }
+      });
+    }
+
+    // Comprehensive dynamic scoring calculations
+    function calculateScores() {
+      const mode = auditState.activeMode;
+      const data = clinicProfiles[mode];
+      const answers = auditState[mode].answers;
+
+      // Part A: Structural Standard compliance
+      const structIds = [
+        ...data.structure.layout,
+        ...data.structure.manpower,
+        ...data.structure.equipment,
+        ...data.structure.pharmacy,
+        ...data.structure.lab
+      ].map(i => i.id);
+
+      let structTotal = 0;
+      let structAvail = 0;
+      let answeredStruct = 0;
+
+      structIds.forEach(id => {
+        const ans = answers[id]?.answer;
+        if (ans) {
+          structTotal++;
+          answeredStruct++;
+          if (ans === 'Available') structAvail++;
+        }
+      });
+
+      const structScore = structTotal > 0 ? (structAvail / structTotal) * 100 : 0;
+      document.getElementById('structureScoreVal').innerText = `${Math.round(structScore)}% (${structAvail}/${structTotal})`;
+      const structBar = document.getElementById('structureBar');
+      structBar.style.width = `${structScore}%`;
+      // Accents
+      structBar.className = `h-2 rounded-full transition-all duration-300 ${mode === 'htn' ? 'bg-red-700' : 'bg-teal-600'}`;
+      document.getElementById('cntAvailable').innerText = structAvail;
+
+      // Part B-1: Process 
+      const procIds = [
+        ...data.process.nurse,
+        ...data.process.doctor
+      ].map(i => i.id);
+
+      let procPoints = 0;
+      let procMaxPoints = 0;
+      let answeredProc = 0;
+      let fullyMetCount = 0;
+
+      procIds.forEach(id => {
+        const ans = answers[id]?.answer;
+        if (ans) {
+          if (ans !== 'NA') {
+            procMaxPoints += 2; // Fully = 2, Partial = 1, Unmet = 0
+            if (ans === 'Fully Met') { procPoints += 2; fullyMetCount++; }
+            if (ans === 'Partially Met') procPoints += 1;
+          }
+          answeredProc++;
+        }
+      });
+
+      const procScore = procMaxPoints > 0 ? (procPoints / procMaxPoints) * 100 : 0;
+      document.getElementById('processScoreVal').innerText = `${Math.round(procScore)}%`;
+      const procBar = document.getElementById('processBar');
+      procBar.style.width = `${procScore}%`;
+      procBar.className = `h-2 rounded-full transition-all duration-300 ${mode === 'htn' ? 'bg-amber-500' : 'bg-orange-500'}`;
+      document.getElementById('cntFullyMet').innerText = fullyMetCount;
+
+      // Part B-2: Documentation compliance
+      const docIds = [
+        ...data.documentation.nurse,
+        ...data.documentation.doctor
+      ].map(i => i.id);
+
+      let docPoints = 0;
+      let docMaxPoints = 0;
+      let answeredDoc = 0;
+
+      docIds.forEach(id => {
+        const ans = answers[id]?.answer;
+        if (ans) {
+          if (ans !== 'NA') {
+            docMaxPoints += 2;
+            if (ans === 'Fully Met') docPoints += 2;
+            if (ans === 'Partially Met') docPoints += 1;
+          }
+          answeredDoc++;
+        }
+      });
+
+      const docScore = docMaxPoints > 0 ? (docPoints / docMaxPoints) * 100 : 0;
+      document.getElementById('docScoreVal').innerText = `${Math.round(docScore)}%`;
+      const docBar = document.getElementById('docBar');
+      docBar.style.width = `${docScore}%`;
+      docBar.className = `h-2 rounded-full transition-all duration-300 ${mode === 'htn' ? 'bg-emerald-600' : 'bg-emerald-700'}`;
+
+      // Combined Overall Quality Index
+      const overallIndex = Math.round((structScore + procScore + docScore) / 3);
+      document.getElementById('overallScorePct').innerText = `${overallIndex}%`;
+
+      // Set Progress circle color and offset
+      const strokeVal = 289.02 - (289.02 * overallIndex) / 100;
+      const progressCircle = document.getElementById('qualityProgressCircle');
+      progressCircle.style.strokeDashoffset = strokeVal;
+      progressCircle.className = `transition-all duration-500 ease-out ${mode === 'htn' ? 'text-red-700' : 'text-teal-600'}`;
+
+      // Badges
+      const target = parseInt(auditState.meta.targetStatus || "75");
+      const badge = document.getElementById('scoreBadge');
+      const totalAllChecklist = structIds.length + procIds.length + docIds.length;
+      const totalAnswered = answeredStruct + answeredProc + answeredDoc;
+
+      if (overallIndex === 0 && totalAnswered === 0) {
+        badge.innerText = "NO EVALUATION DATA";
+        badge.className = "inline-flex items-center justify-center w-full px-2.5 py-1 rounded-xl text-[10px] font-bold bg-slate-100 text-slate-500";
+      } else if (overallIndex >= target) {
+        badge.innerText = `COMPLIANT (Target ${target}%)`;
+        badge.className = `inline-flex items-center justify-center w-full px-2.5 py-1 rounded-xl text-[10px] font-bold ${mode === 'htn' ? 'bg-emerald-100 text-emerald-800' : 'bg-teal-100 text-teal-800'}`;
+      } else {
+        badge.innerText = `NON-COMPLIANT (Target ${target}%)`;
+        badge.className = "inline-flex items-center justify-center w-full px-2.5 py-1 rounded-xl text-[10px] font-bold bg-rose-100 text-rose-800 animate-pulse";
+      }
+
+      // Progress bar calculations
+      const completionPercentage = totalAllChecklist > 0 ? Math.round((totalAnswered / totalAllChecklist) * 100) : 0;
+      document.getElementById('completionPct').innerText = `${completionPercentage}%`;
+      
+      const compBar = document.getElementById('completionBar');
+      compBar.style.width = `${completionPercentage}%`;
+      compBar.className = `h-2 rounded-full transition-all duration-300 ${mode === 'htn' ? 'bg-red-600' : 'bg-teal-500'}`;
+
+      document.getElementById('statStruct').innerText = `${answeredStruct} of ${structIds.length}`;
+      document.getElementById('statProcess').innerText = `${answeredProc} of ${procIds.length}`;
+      document.getElementById('statDoc').innerText = `${answeredDoc} of ${docIds.length}`;
+
+      buildDeficitsPlan(data);
+    }
+
+    // Extract unmet indicators for Action Plan
+    function buildDeficitsPlan(data) {
+      const mode = auditState.activeMode;
+      const answers = auditState[mode].answers;
+      const container = document.getElementById('actionPlanContainer');
+      container.innerHTML = "";
+
+      let listItems = [];
+
+      // Structure list gaps
+      const structFlat = [
+        ...data.structure.layout,
+        ...data.structure.manpower,
+        ...data.structure.equipment,
+        ...data.structure.pharmacy,
+        ...data.structure.lab
+      ];
+      structFlat.forEach(item => {
+        const state = answers[item.id]?.answer;
+        if (state === 'Not Available') {
+          listItems.push({
+            id: item.id,
+            category: "Equipment Deficit",
+            desc: item.flag,
+            color: "text-red-700 bg-red-50/70 border-red-100"
+          });
+        }
+      });
+
+      // Processes/Documentation gaps
+      const nonStructFlat = [
+        ...data.process.nurse,
+        ...data.process.doctor,
+        ...data.documentation.nurse,
+        ...data.documentation.doctor
+      ];
+      nonStructFlat.forEach(item => {
+        const state = answers[item.id]?.answer;
+        if (state === 'UN Met' || state === 'Partially Met') {
+          listItems.push({
+            id: item.id,
+            category: state === 'UN Met' ? "Unmet Standard" : "Partially Met Standard",
+            desc: item.flag,
+            color: state === 'UN Met' ? "text-rose-700 bg-rose-50 border-rose-150" : "text-amber-700 bg-amber-50 border-amber-150"
+          });
+        }
+      });
+
+      document.getElementById('cntFlagged').innerText = listItems.length;
+      document.getElementById('actionCount').innerText = `${listItems.length} Gaps`;
+
+      if (listItems.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-400">
+            <svg class="w-7 h-7 mx-auto text-emerald-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span class="text-xs font-bold text-slate-700 block">No Clinic Gaps Identified</span>
+            <span class="text-[10px] text-slate-500 mt-1 block">Clinic complies with all evaluated parameters!</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = listItems.map(gap => `
+        <div class="p-2.5 border rounded-xl flex items-start gap-2 ${gap.color} transition">
+          <div class="p-1 rounded bg-white shadow-sm mt-0.5 min-w-[28px] text-center">
+            <span class="text-[9px] font-black leading-none">${gap.id}</span>
+          </div>
+          <div class="flex-grow">
+            <div class="flex justify-between items-center mb-0.5">
+              <span class="text-[9px] uppercase font-bold tracking-wider opacity-80">${gap.category}</span>
+            </div>
+            <p class="text-[10.5px] leading-tight font-medium">${gap.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Dynamic numeric outcome evaluation calculations 
+    function recalcOutcomes() {
+      const mode = auditState.activeMode;
+      const indicators = auditState[mode].indicators;
+
+      Object.keys(indicators).forEach(key => {
+        const item = indicators[key];
+        const num = item.num;
+        const den = item.den || 1;
+        const pct = Math.min(100, Math.max(0, (num / den) * 100));
+
+        const badge = document.getElementById(`badge-${key}`);
+        if (badge) {
+          badge.innerText = `${pct.toFixed(1)}%`;
+          
+          // Custom color standards depending on criteria performance
+          if (key.includes('BP_less') || key.includes('less_7') || key.includes('controlled') || key.includes('ophthalm')) {
+            // High is good
+            if (pct >= 75) badge.className = "text-[11px] font-black px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800";
+            else if (pct >= 50) badge.className = "text-[11px] font-black px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800";
+            else badge.className = "text-[11px] font-black px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800";
+          } else {
+            // Low is good
+            if (pct <= 15) badge.className = "text-[11px] font-black px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800";
+            else if (pct <= 30) badge.className = "text-[11px] font-black px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800";
+            else badge.className = "text-[11px] font-black px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800";
+          }
+        }
+      });
+    }
+
+    // Setup Mock Datasets dynamically
+    function prefillSampleData() {
+      document.getElementById('metaClinicName').value = "Seeb Polyclinic";
+      auditState.meta.clinicName = "Seeb Polyclinic";
+      document.getElementById('metaGovernorate').value = "Muscat";
+      auditState.meta.governorate = "Muscat";
+      document.getElementById('metaWilayat').value = "Seeb";
+      auditState.meta.wilayat = "Seeb";
+      document.getElementById('metaAuditDate').value = "2026-06-15";
+      auditState.meta.auditDate = "2026-06-15";
+      document.getElementById('metaAuditor').value = "Q.C. Auditor Amina Al-Balushi";
+      auditState.meta.auditor = "Q.C. Auditor Amina Al-Balushi";
+      document.getElementById('metaTargetStatus').value = "90";
+      auditState.meta.targetStatus = "90";
+
+      const mode = auditState.activeMode;
+      const data = clinicProfiles[mode];
+
+      // Structural values filling
+      const structFlat = [
+        ...data.structure.layout,
+        ...data.structure.manpower,
+        ...data.structure.equipment,
+        ...data.structure.pharmacy,
+        ...data.structure.lab
+      ];
+      structFlat.forEach((item, index) => {
+        const ans = (index % 11 === 0) ? 'Not Available' : 'Available';
+        setAnswer(item.id, ans);
+        if (ans === 'Not Available') {
+          const rem = document.getElementById(`rem-${item.id}`);
+          if (rem) rem.value = "Awaiting central warehouse supply";
+          setRemark(item.id, "Awaiting central warehouse supply");
+        }
+      });
+
+      // Care processes filling
+      const procFlat = [
+        ...data.process.nurse,
+        ...data.process.doctor
+      ];
+      procFlat.forEach((item, index) => {
+        const ans = (index % 8 === 0) ? 'Partially Met' : (index % 12 === 0 ? 'UN Met' : 'Fully Met');
+        setAnswer(item.id, ans);
+      });
+
+      // Documentation filling
+      const docFlat = [
+        ...data.documentation.nurse,
+        ...data.documentation.doctor
+      ];
+      docFlat.forEach((item, index) => {
+        const ans = (index % 9 === 0) ? 'Partially Met' : 'Fully Met';
+        setAnswer(item.id, ans);
+      });
+
+      // Set standard indicators
+      const indicators = auditState[mode].indicators;
+      Object.keys(indicators).forEach(key => {
+        indicators[key].den = 100;
+        // set diverse numerators
+        if (key.includes('less_7') || key.includes('controlled')) indicators[key].num = 72;
+        else if (key.includes('7_89')) indicators[key].num = 18;
+        else if (key.includes('greater_9')) indicators[key].num = 10;
+        else if (key.includes('egfr_less') || key.includes('egfrRisk')) indicators[key].num = 9;
+        else if (key.includes('bmi_greater')) indicators[key].num = 48;
+        else indicators[key].num = 25;
+      });
+
+      buildOutcomeForm();
+      calculateScores();
+      showToast(`${mode === 'htn' ? 'Hypertension' : 'Diabetes'} Clinic mock scenario loaded!`);
+    }
+
+    // Reset entire platform
+    function resetAuditForm() {
+      const mode = auditState.activeMode;
+      auditState[mode].answers = {};
+      auditState[mode].indicators = {};
+
+      ['metaClinicName', 'metaGovernorate', 'metaWilayat', 'metaAuditDate', 'metaAuditor'].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      auditState.meta = { clinicName: "", governorate: "", wilayat: "", auditDate: "", auditor: "", targetStatus: "90" };
+
+      localStorage.removeItem('mo_htn_quality_audit_draft');
+      initializeChecklist();
+      showToast("Evaluation profiles cleared.");
+    }
+
+    // User feedback visual alerts
+    function showToast(msg) {
+      const toast = document.getElementById('saveToast');
+      const text = document.getElementById('toastMessage');
+      text.innerText = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('opacity-100');
+      }, 3500);
+    }
+
+    // Auto-saves state to local storage
+    function saveDraft() {
+      localStorage.setItem('mo_htn_quality_audit_draft', JSON.stringify(auditState));
+    }
+
+    // Load state from local storage
+    function loadSavedState() {
+      const draft = localStorage.getItem('mo_htn_quality_audit_draft');
+      if (draft) {
+        try {
+          const parsed = JSON.parse(draft);
+          if (parsed) {
+            auditState = parsed;
+            
+            // Restore Metadata UI values
+            if (auditState.meta) {
+              document.getElementById('metaClinicName').value = auditState.meta.clinicName || "";
+              document.getElementById('metaGovernorate').value = auditState.meta.governorate || "";
+              document.getElementById('metaWilayat').value = auditState.meta.wilayat || "";
+              document.getElementById('metaAuditDate').value = auditState.meta.auditDate || "";
+              document.getElementById('metaAuditor').value = auditState.meta.auditor || "";
+              document.getElementById('metaTargetStatus').value = auditState.meta.targetStatus || "90";
+            }
+
+            // Sync toggle button visual positions
+            setClinicMode(auditState.activeMode || 'htn');
+          }
+        } catch (e) {
+          console.error("Failed to restore cached clinic checklist data.", e);
+        }
+      } else {
+        // Fallback startup
+        setClinicMode('htn');
+      }
+    }
+
+    // JSON file data exports
+    function exportAuditData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(auditState, null, 2));
+      const downloadAnchor = document.createElement('a');
+      const dateStr = auditState.meta.auditDate || new Date().toISOString().split('T')[0];
+      const clinicStr = (auditState.meta.clinicName || "clinic").toLowerCase().replace(/[^a-z0-9]/g, "_");
+      
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `${auditState.activeMode}_quality_audit_${clinicStr}_${dateStr}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast("Data exported as JSON file.");
+    }
+
+    // JSON file data imports
+    function importAuditData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && (parsed.htn || parsed.dm)) {
+            auditState = parsed;
+            localStorage.setItem('mo_htn_quality_audit_draft', JSON.stringify(auditState));
+            loadSavedState();
+            showToast("Quality evaluations restored from file.");
+          } else {
+            showToast("Invalid file format.");
+          }
+        } catch (err) {
+          showToast("Error parsing file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Standard DOM binding
+    window.onload = function() {
+      // Bind dynamic metadata changes
+      ['metaClinicName', 'metaGovernorate', 'metaWilayat', 'metaAuditDate', 'metaAuditor', 'metaTargetStatus'].forEach(id => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const prop = id.replace('meta', '').charAt(0).toLowerCase() + id.replace('meta', '').slice(1);
+          auditState.meta[prop] = e.target.value;
+          saveDraft();
+        });
+      });
+
+      loadSavedState();
+    }
+  </script>
+</body>
+</html>
